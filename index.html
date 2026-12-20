@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MediMind - Smart Medicine Reminder</title>
+<style>
+body { font-family: Arial; margin: 40px; background: #f4f8ff; }
+h1 { color: #1a56db; }
+.card { background: white; padding: 20px; border-radius: 10px; margin-top: 15px; box-shadow: 0 2px 8px #ddd; }
+a { text-decoration: none; color: #1a56db; font-weight: bold; }
+.btn { background: #1a56db; color: white; padding: 10px 18px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>MediMind - Smart Medicine Reminder</h1>
+<p>Track your medicines on time, every time.</p>
+<a class="btn" href="/add">+ Add Medicine</a>
+{% set ns = namespace(taken=0) %}
+{% for m in medicines %}
+{% if m[4] == 'Taken' %}
+{% set ns.taken = ns.taken + 1 %}
+{% endif %}
+{% endfor %}
+<div style="display:flex; gap:15px; margin-top:15px;">
+<div style="background:#e0f2fe; padding:15px; border-radius:10px;"><b>Total: {{ medicines|length }}</b></div>
+<div style="background:#dcfce7; padding:15px; border-radius:10px;"><b>Taken: {{ ns.taken }}</b></div>
+<div style="background:#fee2e2; padding:15px; border-radius:10px;"><b>Pending: {{ medicines|length - ns.taken }}</b></div>
+</div>
+{% for m in medicines %}
+<div class="card">
+<b>{{ m[1] }}</b> - {{ m[2] }} | Time: {{ m[3] }} | Status: {{ m[4] }}
+<br><br>
+<a href="/taken/{{ m[0] }}">Mark as Taken</a> | 
+<a href="/delete/{{ m[0] }}" style="color:red;">Delete</a>
+</div>
+{% endfor %}
+{% if medicines|length == 0 %}
+<p style="margin-top:20px;">No medicines added yet. Click on Add Medicine to add.</p>
+{% endif %}
+<div style="background:white; padding:20px; border-radius:10px; margin-top:20px;">
+<h3>AI Health Assistant</h3>
+<div id="chatbox" style="height:150px; overflow-y:auto; border:1px solid #ddd; padding:10px; margin-bottom:10px; background:#f9f9f9;"></div>
+<input type="text" id="userInput" placeholder="Ask about your medicine..." style="width:70%; padding:10px;">
+<button onclick="sendMsg()" style="background:#1a56db; color:white; padding:10px 20px; border:none; border-radius:6px;">Ask AI</button>
+</div>
+<script>
+function sendMsg(){
+  let input = document.getElementById("userInput");
+  let box = document.getElementById("chatbox");
+  let q = input.value.toLowerCase();
+  if(q=="") return;
+  box.innerHTML += "<p><b>You:</b> " + input.value + "</p>";
+  let ans = "Please take your medicines on time and drink plenty of water. Consult your doctor for serious issues.";
+  if(q.includes("miss") || q.includes("forgot")) ans = "Don't worry. If you missed a dose, take it as soon as you remember. If it is almost time for next dose, skip the missed one. Never take double dose.";
+  if(q.includes("paracetamol") || q.includes("fever")) ans = "Paracetamol is used for fever and mild pain. Take 1 tablet after food. Do not take more than 4 tablets in 24 hours.";
+  if(q.includes("headache") || q.includes("head")) ans = "For headache, take rest, drink water, and take your prescribed medicine. If headache continues for more than 2 days, consult a doctor.";
+  if(q.includes("hello") || q.includes("hi")) ans = "Hello! I am MediMind AI. Ask me about missed dose, fever, headache or your medicines.";
+  box.innerHTML += "<p><b>AI:</b> " + ans + "</p>";
+  input.value = "";
+  box.scrollTop = box.scrollHeight;
+}
+</script>
+</body>
+</html>
